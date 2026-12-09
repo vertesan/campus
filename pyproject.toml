@@ -1,0 +1,10 @@
+[project]
+name = "campus"
+version = "0.1.0"
+requires-python = ">=3.13,<3.14"
+dependencies = [
+    "b2sdk==2.13.6",
+    "pillow==13.0.0",
+    "rich==15.0.0",
+    "UnityPy==1.25.4",
+]

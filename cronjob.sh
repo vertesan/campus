@@ -35,7 +35,7 @@ else
 fi
 
 echo "=== run asset upload ==="
-pipenv run python3 unpack_upload.py
+PATH="$PATH:$HOME/.local/bin" uv run --locked python unpack_upload.py
 
 # if [[ "$pre_version" != "$new_version" ]] || [ "$1" == "-f" ]; then
 cd script && pnpm i && pnpm tsx main.ts "$new_version" "$pre_version"

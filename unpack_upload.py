@@ -1,8 +1,8 @@
 import re
 import os
 from PIL import Image
-import cloudinary
-import cloudinary.uploader
+from b2sdk.v3 import B2Api, InMemoryAccountInfo
+from functools import cache
 from pathlib import Path
 import json
 from unpack import unpack_to_image
@@ -28,24 +28,22 @@ upload_reg_list: dict[str, tuple] = {
     r"^img_general_ui_produce-group-2_audition_select-list-cell-bg_.+$": (774, 128),
 }
 
-# Configuration
-cloudinary.config(
-    cloud_name=os.environ["CLOUDINARY_CLOUD_NAME"],
-    api_key=os.environ["CLOUDINARY_API_KEY"],
-    api_secret=os.environ["CLOUDINARY_API_SECRET"],
-    secure=True,
-)
+
+@cache
+def get_upload_bucket():
+    api = B2Api(InMemoryAccountInfo())
+    api.authorize_account(
+        os.environ["B2_BUCKET_APP_RW_KEY_ID"],
+        os.environ["B2_BUCKET_APP_RW_KEY"],
+    )
+    return api.get_bucket_by_name(os.environ["B2_BUCKET_NAME"])
 
 
 def upload(name: str, pth: str):
-    # Upload an image
-    upload_result = cloudinary.uploader.upload(
-        pth,
-        public_id=name,
-        folder="gkms",
-        overwrite=True,
-    )
-    print(upload_result["secure_url"])
+    bucket = get_upload_bucket()
+    file_name = f"gkms/{name}.webp"
+    bucket.upload_local_file(pth, file_name, content_type="image/webp")
+    print(bucket.get_download_url(file_name))
 
 
 def convert_to_webp(src: str, dst: str, c_size: tuple, delete_src: bool):
