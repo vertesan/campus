@@ -1349,6 +1349,8 @@ enum PreferenceType {
   PreferenceType_ProduceDisableForceLiveCommon = 2;
   PreferenceType_ProduceNextIdolAuditionProEasyMode = 3;
   PreferenceType_ProduceDisableSupportCardEventProduceCardUpgrade = 4;
+  PreferenceType_ProduceHatsuboshiIdolFestivalEasyMode = 5;
+  PreferenceType_ProducerRankingEndTimeDisplayDisable = 6;
 }
 enum ProduceAdvType {
   ProduceAdvType_Unknown = 0;
@@ -2060,12 +2062,20 @@ enum ProduceExamEffectType {
   ProduceExamEffectType_ExamPlan4Group4Change = 236;
   ProduceExamEffectType_ExamMetamorphose = 237;
   ProduceExamEffectType_ExamMetamorphoseAfter = 238;
+  ProduceExamEffectType_ExamCardRemove = 239;
   ProduceExamEffectType_ExamLessonDependLessonBuff = 240;
   ProduceExamEffectType_ExamBuffConsumptionDownFix = 241;
   ProduceExamEffectType_ExamBuffConsumptionAddFix = 242;
   ProduceExamEffectType_ExamReviewForcePlay = 243;
   ProduceExamEffectType_ExamStaminaDamageFix = 244;
   ProduceExamEffectType_ExamStaminaReduceFixAffected = 245;
+  ProduceExamEffectType_ExamParameterBuffMultipleReduce = 246;
+  ProduceExamEffectType_ExamLessonBuffMultipleReduce = 247;
+  ProduceExamEffectType_ExamReviewMultipleReduce = 248;
+  ProduceExamEffectType_ExamAggressiveMultipleReduce = 249;
+  ProduceExamEffectType_ExamFullPowerPointMultipleReduce = 250;
+  ProduceExamEffectType_ExamForceEnd = 251;
+  ProduceExamEffectType_ExamForceTurnEnd = 252;
 }
 enum ProduceExamFieldStatusType {
   ProduceExamFieldStatusType_Unknown = 0;
@@ -2111,6 +2121,10 @@ enum ProduceExamFieldStatusType {
   ProduceExamFieldStatusType_DeckCardAllNoDuplicate = 57;
   ProduceExamFieldStatusType_DebuffCountUp = 58;
   ProduceExamFieldStatusType_TurnCardRemoveUp = 59;
+  ProduceExamFieldStatusType_TurnStaminaReduceSumUp = 60;
+  ProduceExamFieldStatusType_VocalParameterUp = 61;
+  ProduceExamFieldStatusType_DanceParameterUp = 62;
+  ProduceExamFieldStatusType_VisualParameterUp = 63;
 }
 enum ProduceExamPhaseType {
   ProduceExamPhaseType_Unknown = 0;
@@ -3164,6 +3178,7 @@ enum TutorialType {
   TutorialType_StoryEventCharacterIntroduction = 217;
   TutorialType_CharacterIntroductionTips = 218;
   TutorialType_StoryEventUnitStory = 219;
+  TutorialType_ProducerRankingEndTime = 220;
   TutorialType_Refine = 400;
   TutorialType_RefineTop = 401;
   TutorialType_RefineMainMemory = 402;

@@ -72,6 +72,7 @@ message RankReward {
 message Refine {
   string refineId = 1;
   string refineName = 2;
+  string missionGroupId = 10;
   int64 startTime = 100;
   int64 endTime = 101;
   int64 closeTime = 102;
@@ -79,7 +80,7 @@ message Refine {
 message Response {
   UserData updatedData = 1;
   UserData deletedData = 2;
-  repeated pmaster.Mission clearMissions = 3;
+  repeated Mission clearMissions = 3;
   repeated pcommon.ProducerLevelUnlock producerLevelUnlocks = 4;
   repeated DearnessStoryUnlock dearnessStoryUnlocks = 5;
   repeated string anotherCostumeIds = 6;

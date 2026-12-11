@@ -294,6 +294,8 @@ message UserPreference {
   bool produceDisableForceLiveCommon = 3;
   bool produceNextIdolAuditionProEasyMode = 4;
   bool produceDisableSupportCardEventProduceCardUpgrade = 5;
+  bool produceHatsuboshiIdolFestivalEasyMode = 6;
+  bool producerRankingEndTimeDisplayDisable = 7;
 }
 message UserProduce {
   string produceId = 2;

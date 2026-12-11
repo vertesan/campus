@@ -24,7 +24,7 @@ message Achievement {
   int32 order = 99;
 }
 message AchievementList {
-  repeated pcommon.Achievement list = 1;
+  repeated Achievement list = 1;
 }
 message AchievementProgress {
   string achievementId = 1;
@@ -205,6 +205,9 @@ message CharacterDearnessLevel {
     string id = 1;
     int32 level = 2;
   }
+  message ProduceSkillList {
+    repeated CharacterDearnessLevel.ProduceSkill list = 1;
+  }
 }
 message CharacterDearnessLevelList {
   repeated CharacterDearnessLevel list = 1;
@@ -277,6 +280,9 @@ message CharacterTrueEndAchievement {
     string id = 1;
     int32 threshold = 2;
   }
+  message AchievementList {
+    repeated CharacterTrueEndAchievement.Achievement list = 1;
+  }
 }
 message CharacterTrueEndAchievementList {
   repeated CharacterTrueEndAchievement list = 1;
@@ -331,6 +337,13 @@ message CompetitionSeason {
   int64 endTime = 102;
   int32 maxGroupMemberCount = 103;
   bool isPreSeason = 500;
+  message GradeConfig {
+    penum.CompetitionGrade grade = 1;
+    repeated CompetitionSeason.Stage stages = 2;
+  }
+  message GradeConfigList {
+    repeated CompetitionSeason.GradeConfig list = 1;
+  }
   message Stage {
     penum.CompetitionStageType stageType = 1;
     penum.ProducePlanType planType = 2;
@@ -339,9 +352,8 @@ message CompetitionSeason {
     string produceExamBattleConfigId = 5;
     penum.ProduceExamEffectType examEffectType = 6;
   }
-  message GradeConfig {
-    penum.CompetitionGrade grade = 1;
-    repeated CompetitionSeason.Stage stages = 2;
+  message StageList {
+    repeated CompetitionSeason.Stage list = 1;
   }
 }
 message CompetitionSeasonList {
@@ -674,6 +686,7 @@ message ExamSetting {
   int32 examMetamorphoseBeforeParameterDownPermil = 62;
   int32 examMetamorphoseAfterBuffValueReduce = 63;
   int32 examMetamorphoseAfterParameterUpPermil = 64;
+  bool fixMoveCardDeckRandomPositionEnable = 65;
 }
 message ExamSettingList {
   repeated ExamSetting list = 1;
@@ -776,7 +789,7 @@ message GashaButton {
   bool isOverride = 199;
 }
 message GashaButtonList {
-  repeated pcommon.GashaButton list = 1;
+  repeated GashaButton list = 1;
 }
 message GuildDonationItem {
   string itemId = 1;
@@ -1006,7 +1019,7 @@ message IdolCardLevelLimitStatusUpList {
   repeated IdolCardLevelLimitStatusUp list = 1;
 }
 message IdolCardList {
-  repeated pcommon.IdolCard list = 1;
+  repeated IdolCard list = 1;
 }
 message IdolCardPiece {
   string idolCardId = 1;
@@ -1139,6 +1152,9 @@ message IdolCardSkinUnit {
     string costumeHeadId = 3;
     string costumeId = 4;
   }
+  message UnitCharacterList {
+    repeated IdolCardSkinUnit.UnitCharacter list = 1;
+  }
 }
 message IdolCardSkinUnitList {
   repeated IdolCardSkinUnit list = 1;
@@ -1198,6 +1214,21 @@ message Item {
     int64 startTime = 6;
     int64 endTime = 7;
   }
+  message GashaList {
+    repeated Item.Gasha list = 1;
+  }
+}
+message ItemAutoConversion {
+  string beforeItemId = 1;
+  string name = 2;
+  penum.ResourceType afterResourceType = 3;
+  string afterResourceId = 4;
+  int64 ratePermil = 5;
+  int64 startTime = 50;
+  int32 order = 99;
+}
+message ItemAutoConversionList {
+  repeated ItemAutoConversion list = 1;
 }
 message ItemList {
   repeated Item list = 1;
@@ -1411,7 +1442,7 @@ message MemoryAbility {
   bool isUniqueActivation = 9;
 }
 message MemoryAbilityList {
-  repeated pcommon.MemoryAbility list = 1;
+  repeated MemoryAbility list = 1;
 }
 message MemoryExchangeItem {
   penum.ProducePlanType planType = 1;
@@ -1856,6 +1887,9 @@ message ProduceCard {
     bool hideIcon = 3;
     bool isOncePlayEffect = 4;
   }
+  message PlayEffectList {
+    repeated ProduceCard.PlayEffect list = 1;
+  }
 }
 message ProduceCardConversion {
   string beforeProduceCardId = 1;
@@ -1865,7 +1899,7 @@ message ProduceCardConversion {
   int32 order = 99;
 }
 message ProduceCardConversionList {
-  repeated pcommon.ProduceCardConversion list = 1;
+  repeated ProduceCardConversion list = 1;
 }
 message ProduceCardCustomize {
   string id = 1;
@@ -1876,7 +1910,7 @@ message ProduceCardCustomize {
   int32 producePoint = 6;
 }
 message ProduceCardCustomizeList {
-  repeated pcommon.ProduceCardCustomize list = 1;
+  repeated ProduceCardCustomize list = 1;
 }
 message ProduceCardCustomizeRarityEvaluation {
   penum.ProduceCardRarity rarity = 1;
@@ -1906,7 +1940,7 @@ message ProduceCardGrowEffectList {
   repeated ProduceCardGrowEffect list = 1;
 }
 message ProduceCardList {
-  repeated pcommon.ProduceCard list = 1;
+  repeated ProduceCard list = 1;
 }
 message ProduceCardPool {
   string id = 1;
@@ -1915,6 +1949,9 @@ message ProduceCardPool {
     string id = 1;
     int32 upgradeCount = 2;
     int32 ratio = 3;
+  }
+  message ProduceCardRatioList {
+    repeated ProduceCardPool.ProduceCardRatio list = 1;
   }
 }
 message ProduceCardPoolList {
@@ -2247,6 +2284,9 @@ message ProduceEffect {
     penum.ProduceResourceType resourceType = 1;
     string resourceId = 2;
     int32 resourceLevel = 3;
+  }
+  message ProduceRewardList {
+    repeated ProduceEffect.ProduceReward list = 1;
   }
 }
 message ProduceEffectIcon {
@@ -2623,6 +2663,16 @@ message ProduceHighScore {
   penum.ProduceHighScoreEventType produceHighScoreEventType = 16;
   string bannerAssetId = 5;
   int32 order = 104;
+  message ExternalProduceReward {
+    penum.ProduceExamEffectType examEffectType = 1;
+    repeated string produceCardIds = 2;
+    repeated string produceItemIds = 3;
+    repeated string produceDrinkIds = 4;
+    string produceId = 5;
+  }
+  message ExternalProduceRewardList {
+    repeated ProduceHighScore.ExternalProduceReward list = 1;
+  }
 }
 message ProduceHighScoreList {
   repeated ProduceHighScore list = 1;
@@ -2668,6 +2718,9 @@ message ProduceItem {
     string produceTriggerId = 1;
     string produceItemEffectId = 2;
   }
+  message SkillList {
+    repeated ProduceItem.Skill list = 1;
+  }
 }
 message ProduceItemChallengeGroup {
   string id = 1;
@@ -2683,6 +2736,7 @@ message ProduceItemEffect {
   penum.ProduceItemEffectType effectType = 2;
   int32 effectTurn = 3;
   int32 effectCount = 4;
+  int32 effectCountPerTurn = 7;
   string produceEffectId = 5;
   string produceExamStatusEnchantId = 6;
 }
@@ -2690,7 +2744,7 @@ message ProduceItemEffectList {
   repeated ProduceItemEffect list = 1;
 }
 message ProduceItemList {
-  repeated pcommon.ProduceItem list = 1;
+  repeated ProduceItem list = 1;
 }
 message ProduceItemSimulation {
   string produceItemSimulationGroupId = 1;
@@ -3177,6 +3231,9 @@ message ProducerLevel {
     string id = 2;
     int32 quantity = 3;
   }
+  message UnlockTargetList {
+    repeated ProducerLevel.UnlockTarget list = 1;
+  }
 }
 message ProducerLevelList {
   repeated ProducerLevel list = 1;
@@ -3265,6 +3322,9 @@ message PvpRateConfig {
     int32 dance = 21;
     int32 visual = 22;
     string produceExamBattleScoreConfigId = 30;
+  }
+  message StageList {
+    repeated PvpRateConfig.Stage list = 1;
   }
 }
 message PvpRateConfigList {
@@ -3595,6 +3655,7 @@ message Setting {
   string produceSupportCardEventProduceCardUpgradeConditionSetID = 1058;
   int32 produceLatestHistoryProducerLevelRange = 1059;
   string produceEventModeProduceConditionSetID = 1060;
+  string produceHatsuboshiIdolFestivalEasyModeConditionSetID = 1061;
   int32 gashaPickupStoryCampaignCharacterDearnessLevel = 1101;
   int32 gashaAnimationReversalSsrPermil = 1102;
   int32 gashaAnimationReversalPickUpProduceIdolSsrPermil = 1103;
@@ -3648,6 +3709,7 @@ message Setting {
   string producerRankingBGMAssetID = 2202;
   int32 producerRankingCharacterAnimationLowerLimitRank = 2203;
   string producerRankingTowerLayerHighScoreViewConditionSetID = 2204;
+  int32 producerRankingEndTimeDisplayHour = 2205;
   int32 competitionMaxDeckCount = 2301;
   int32 competitionDeckNameLengthLimit = 2302;
   int32 competitionMaxDailyPlayCount = 2303;
@@ -3667,6 +3729,7 @@ message Setting {
   int32 refineMemoryRecommendProduceCardCoefficientPermil = 2406;
   int32 refineMemoryRecommendProduceItemCoefficientPermil = 2407;
   int32 refineMemoryRecommendDeckBuffCoefficientPermil = 2408;
+  bool trailEventPortalAggregationEnable = 2501;
   string webStoreLinkURL = 3002;
   bool webStoreShopBannerIOSDisplayEnable = 3014;
   string webStoreShopBannerIOSAssetID = 3015;
@@ -3747,6 +3810,7 @@ message Story {
   pcommon.Reward reward = 12;
   string previousStoryId = 13;
   string dearnessStoryTitle = 14;
+  bool rewardHidden = 15;
   int32 order = 99;
 }
 message StoryEvent {
@@ -3848,7 +3912,7 @@ message SupportCardLevelList {
   repeated SupportCardLevel list = 1;
 }
 message SupportCardList {
-  repeated pcommon.SupportCard list = 1;
+  repeated SupportCard list = 1;
 }
 message SupportCardProduceSkillFilter {
   string id = 1;
