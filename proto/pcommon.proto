@@ -133,14 +133,6 @@ message EventBonus {
   repeated EventBonus.EventCharacterBonus characterBonuses = 1;
   repeated EventBonus.EventIdolCardBonus idolCardBonuses = 2;
   repeated EventBonus.EventSupportCardBonus supportCardBonuses = 3;
-  message EventPotentialRankBonusPermil {
-    penum.IdolCardPotentialRank potentialRank = 1;
-    int32 permil = 2;
-  }
-  message EventLevelLimitRankBonusPermil {
-    penum.SupportCardLevelLimitRank levelLimitRank = 1;
-    int32 permil = 2;
-  }
   message EventCharacterBonus {
     repeated string characterIds = 1;
     int32 permil = 2;
@@ -150,6 +142,14 @@ message EventBonus {
   message EventIdolCardBonus {
     repeated string idolCardIds = 1;
     repeated EventBonus.EventPotentialRankBonusPermil potentialRankBonusPermils = 2;
+  }
+  message EventLevelLimitRankBonusPermil {
+    penum.SupportCardLevelLimitRank levelLimitRank = 1;
+    int32 permil = 2;
+  }
+  message EventPotentialRankBonusPermil {
+    penum.IdolCardPotentialRank potentialRank = 1;
+    int32 permil = 2;
   }
   message EventSupportCardBonus {
     repeated string supportCardIds = 1;
@@ -1064,6 +1064,7 @@ message SelectionMemory {
   int32 customizeProduceCardCount = 203;
   string produceHighScoreId = 800;
   string researchId = 801;
+  bool isEasyMode = 802;
   int64 clearedTime = 900;
   int64 lastUsedTime = 901;
 }

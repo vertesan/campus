@@ -155,6 +155,7 @@ service Invitation {
 }
 service Item {
   rpc Sell(ItemSellRequest) returns (ItemSellResponse);
+  rpc ConvertAuto(ItemConvertAutoRequest) returns (ItemConvertAutoResponse);
   rpc ExchangeIdolCardPiece(ItemExchangeIdolCardPieceRequest) returns (ItemExchangeIdolCardPieceResponse);
   rpc UseActionPointRecovery(ItemUseActionPointRecoveryRequest) returns (ItemUseActionPointRecoveryResponse);
 }
@@ -432,12 +433,6 @@ service Startup {
   rpc ListNotifications(StartupListNotificationsRequest) returns (StartupListNotificationsResponse);
   rpc Confirm(StartupConfirmRequest) returns (StartupConfirmResponse);
 }
-service StoryEvent {
-  rpc Top(StoryEventTopRequest) returns (StoryEventTopResponse);
-  rpc ListGuildMission(StoryEventListGuildMissionRequest) returns (StoryEventListGuildMissionResponse);
-  rpc ReceiveGuildMission(StoryEventReceiveGuildMissionRequest) returns (StoryEventReceiveGuildMissionResponse);
-  rpc UnlockUnitStory(StoryEventUnlockUnitStoryRequest) returns (StoryEventUnlockUnitStoryResponse);
-}
 service Story {
   rpc Read(StoryReadRequest) returns (StoryReadResponse);
   rpc ReadProduceStory(StoryReadProduceStoryRequest) returns (StoryReadProduceStoryResponse);
@@ -445,6 +440,12 @@ service Story {
   rpc Unlock(StoryUnlockRequest) returns (StoryUnlockResponse);
   rpc UnlockProduceStory(StoryUnlockProduceStoryRequest) returns (StoryUnlockProduceStoryResponse);
   rpc UnlockDearnessStory(StoryUnlockDearnessStoryRequest) returns (StoryUnlockDearnessStoryResponse);
+}
+service StoryEvent {
+  rpc Top(StoryEventTopRequest) returns (StoryEventTopResponse);
+  rpc ListGuildMission(StoryEventListGuildMissionRequest) returns (StoryEventListGuildMissionResponse);
+  rpc ReceiveGuildMission(StoryEventReceiveGuildMissionRequest) returns (StoryEventReceiveGuildMissionResponse);
+  rpc UnlockUnitStory(StoryEventUnlockUnitStoryRequest) returns (StoryEventUnlockUnitStoryResponse);
 }
 service SupportCard {
   rpc Enhance(SupportCardEnhanceRequest) returns (SupportCardEnhanceResponse);
@@ -492,6 +493,7 @@ service Tower {
 }
 service Trail {
   rpc Top(TrailTopRequest) returns (TrailTopResponse);
+  rpc ListNotification(Empty) returns (TrailListNotificationResponse);
 }
 service Tutorial {
   rpc UnlockFeature(TutorialUnlockFeatureRequest) returns (TutorialUnlockFeatureResponse);
@@ -509,17 +511,17 @@ service Tutorial {
   rpc CheckBeforeLiveProduceEvaluation(Empty) returns (TutorialCheckBeforeLiveProduceEvaluationResponse);
   rpc ProduceResult(TutorialProduceResultRequest) returns (TutorialProduceResultResponse);
 }
-service UserBlock {
-  rpc Block(UserBlockBlockRequest) returns (UserBlockBlockResponse);
-  rpc Unblock(UserBlockUnblockRequest) returns (UserBlockUnblockResponse);
-  rpc ListBlock(Empty) returns (UserBlockListBlockResponse);
-}
 service User {
   rpc Get(Empty) returns (UserGetResponse);
   rpc GetBalance(Empty) returns (UserGetBalanceResponse);
   rpc ReadForceTitleTransitionTime(UserReadForceTitleTransitionTimeRequest) returns (UserReadForceTitleTransitionTimeResponse);
   rpc ListMessage(UserListMessageRequest) returns (UserListMessageResponse);
   rpc ReadMessage(UserReadMessageRequest) returns (UserReadMessageResponse);
+}
+service UserBlock {
+  rpc Block(UserBlockBlockRequest) returns (UserBlockBlockResponse);
+  rpc Unblock(UserBlockUnblockRequest) returns (UserBlockUnblockResponse);
+  rpc ListBlock(Empty) returns (UserBlockListBlockResponse);
 }
 service Work {
   rpc Top(Empty) returns (WorkTopResponse);
@@ -711,14 +713,20 @@ message CompetitionGetResponse {
   bool isCurrentClientUuid = 300;
   pcommon.ExamContestSituation examContestSituation = 301;
   papicommon.Response commonResponse = 9999;
-  message Section {
+  message DeckMemory {
     penum.CompetitionStageSectionType sectionType = 1;
-    int32 turn = 2;
+    pcommon.ContestDeckMemory mainMemory = 2;
+    pcommon.ContestDeckMemory subMemory = 3;
+    int32 supportBonusPermyriad = 4;
   }
   message PlayTestStage {
     penum.CompetitionStageType stageType = 1;
     int32 highScore = 2;
     bool isPlayTest = 3;
+  }
+  message Section {
+    penum.CompetitionStageSectionType sectionType = 1;
+    int32 turn = 2;
   }
   message Stage {
     penum.CompetitionStageType stageType = 1;
@@ -919,6 +927,7 @@ message CostumeSetResponse {
 message DefaultGashaProbability {
   GashaProbability probability = 1;
   GashaProbability fixProbability = 2;
+  GashaProbability guaranteedProbability = 3;
 }
 message DonationRequest {
   string publicUserId = 1;
@@ -1531,7 +1540,7 @@ message GuildUpdateLeaderMessageReactionResponse {
   papicommon.Response commonResponse = 9999;
 }
 message GvgRaidDeck {
-  repeated pcommon.GvgRaidSlot slots = 1;
+  repeated GvgRaidSlot slots = 1;
 }
 message GvgRaidEndRequest {
   pcommon.ExamBattleAutoStageResult stage = 1;
@@ -1889,7 +1898,19 @@ message InviteUser {
   int32 thresholdProducerLevel = 3;
   bool isReceivedAll = 4;
 }
+message ItemConvertAutoRequest {
+  repeated string itemIds = 1;
+}
+message ItemConvertAutoResponse {
+  repeated ItemConvertAutoResponse.Conversion conversions = 1;
+  papicommon.Response commonResponse = 9999;
+  message Conversion {
+    pcommon.Reward beforeReward = 1;
+    repeated pcommon.RewardResult afterRewardResults = 2;
+  }
+}
 message ItemExchangeIdolCardPieceRequest {
+  map<string, int32> exchangeInfoMap = 1;
 }
 message ItemExchangeIdolCardPieceResponse {
   repeated pcommon.RewardResult rewardResults = 1;
@@ -1966,16 +1987,16 @@ message LoginBonusSelect {
 message MasterGetResponse {
   MasterGetResponse.MasterTag masterTag = 1;
   string protoHash = 2;
+  message MasterTag {
+    string version = 1;
+    repeated MasterGetResponse.MasterTagPack masterTagPacks = 2;
+  }
   message MasterTagPack {
     string type = 1;
     string fileName = 2;
     int32 fileSize = 3;
     string cryptoKey = 4;
     string downloadUrl = 5;
-  }
-  message MasterTag {
-    string version = 1;
-    repeated MasterGetResponse.MasterTagPack masterTagPacks = 2;
   }
 }
 message MediaPlayRequest {
@@ -2224,7 +2245,7 @@ message MissionReceiveResponse {
   repeated pcommon.RewardResult results = 1;
   repeated pcommon.RewardResult missionPointResults = 2;
   repeated MissionReceiveResponse.MasterAchievementProgressResult masterAchievementProgressResults = 3;
-  repeated pmaster.Mission mainTaskResults = 4;
+  repeated papicommon.Mission mainTaskResults = 4;
   papicommon.Response commonResponse = 9999;
   message MasterAchievementProgress {
     string achievementId = 1;
@@ -2423,6 +2444,8 @@ message PreferenceUpdateRequest {
   bool produceDisableForceLiveCommon = 2;
   bool produceNextIdolAuditionProEasyMode = 3;
   bool produceDisableSupportCardEventProduceCardUpgrade = 4;
+  bool produceHatsuboshiIdolFestivalEasyMode = 5;
+  bool producerRankingEndTimeDisplayDisable = 6;
   repeated penum.PreferenceType preferenceTypes = 999;
 }
 message PreferenceUpdateResponse {
@@ -2747,7 +2770,7 @@ message ProduceReportDearnessBoostEventRequest {
 }
 message ProduceReportDearnessBoostEventResponse {
   string missionPanelSheetGroupId = 1;
-  repeated pmaster.Mission missions = 2;
+  repeated papicommon.Mission missions = 2;
   repeated pcommon.RewardResult groupRewardResults = 3;
   repeated pcommon.RewardResult rewardResults = 4;
   papicommon.Response commonResponse = 9999;
@@ -3299,7 +3322,7 @@ message ProducerRankingCharacterHistoryRequest {
   string publicUserId = 3;
 }
 message ProducerRankingCharacterHistoryResponse {
-  pmaster.ProducerRankingCharacter character = 1;
+  ProducerRankingCharacter character = 1;
   pcommon.SimpleProfile profile = 2;
   papicommon.Response commonResponse = 9999;
 }
@@ -3317,7 +3340,7 @@ message ProducerRankingCharacterRequest {
   string publicUserId = 2;
 }
 message ProducerRankingCharacterResponse {
-  pmaster.ProducerRankingCharacter character = 1;
+  ProducerRankingCharacter character = 1;
   pcommon.SimpleProfile profile = 2;
   papicommon.Response commonResponse = 9999;
 }
@@ -3375,7 +3398,7 @@ message ProducerRankingTopHistoryRequest {
 }
 message ProducerRankingTopHistoryResponse {
   string name = 1;
-  repeated pmaster.ProducerRankingCharacter characters = 2;
+  repeated ProducerRankingCharacter characters = 2;
   int64 startTime = 100;
   int64 endTime = 101;
   int64 fixRankTime = 102;
@@ -3383,7 +3406,7 @@ message ProducerRankingTopHistoryResponse {
 }
 message ProducerRankingTopResponse {
   string name = 1;
-  repeated pmaster.ProducerRankingCharacter characters = 2;
+  repeated ProducerRankingCharacter characters = 2;
   int64 startTime = 100;
   int64 endTime = 101;
   int64 fixRankTime = 102;
@@ -3514,7 +3537,7 @@ message PvpRateGetResponse {
   papicommon.Response commonResponse = 9999;
 }
 message PvpRateInitializeResponse {
-  papicommon.PvpRateSeasonResult previousSeasonResult = 1;
+  PvpRateSeasonResult previousSeasonResult = 1;
   bool isChangedFormation = 2;
   papicommon.Response commonResponse = 9999;
 }
@@ -3971,10 +3994,6 @@ message RefineStepSetupStartResponse {
 message RefineTopResponse {
   repeated RefineTopResponse.Refine refines = 1;
   papicommon.Response commonResponse = 9999;
-  message Section {
-    int32 sectionNumber = 1;
-    string refineStepAuditionId = 2;
-  }
   message Character {
     string characterId = 1;
     penum.RefineGradeType refineGradeType = 2;
@@ -4001,6 +4020,10 @@ message RefineTopResponse {
     int64 endTime = 101;
     int64 closeTime = 102;
     int32 order = 200;
+  }
+  message Section {
+    int32 sectionNumber = 1;
+    string refineStepAuditionId = 2;
   }
 }
 message RefineUpdateMemoryDeckRequest {
@@ -4114,6 +4137,7 @@ message SelectionMemoryListResponse {
     repeated pcommon.SelectionProduceCustomizeItem produceCustomizeItems = 52;
     string produceHighScoreId = 100;
     string researchId = 101;
+    bool isEasyMode = 102;
     int64 clearedTime = 200;
     int64 lastUsedTime = 201;
   }
@@ -4174,11 +4198,6 @@ message SeminarGetExamResponse {
   repeated SeminarGetExamResponse.TurnNavigation turnNavigations = 60;
   repeated SeminarGetExamResponse.FailureNavigation failureNavigations = 70;
   papicommon.Response commonResponse = 9999;
-  message TurnNavigationStep {
-    penum.TutorialNavigationType navigationType = 1;
-    repeated string texts = 2;
-    repeated string assetIds = 3;
-  }
   message FailureNavigation {
     string produceExamTriggerId = 1;
     string text1 = 2;
@@ -4193,6 +4212,11 @@ message SeminarGetExamResponse {
     penum.ProduceExamFieldStatusType fieldStatusType = 3;
     int32 fieldStatusValue = 4;
     repeated SeminarGetExamResponse.TurnNavigationStep steps = 5;
+  }
+  message TurnNavigationStep {
+    penum.TutorialNavigationType navigationType = 1;
+    repeated string texts = 2;
+    repeated string assetIds = 3;
   }
 }
 message SeminarListExamResponse {
@@ -4265,7 +4289,7 @@ message ShopListItemsRequest {
   string shopId = 1;
 }
 message ShopListItemsResponse {
-  repeated pmaster.ShopItem list = 1;
+  repeated ShopItem list = 1;
   papicommon.Response commonResponse = 9999;
 }
 message ShopPurchaseJewelRequest {
@@ -4337,7 +4361,7 @@ message ShopRegisterPurchaseTransactionResponse {
 }
 message ShopTopResponse {
   repeated ShopTopResponse.Shop shopList = 1;
-  repeated pmaster.ShopItem shopItemList = 2;
+  repeated ShopItem shopItemList = 2;
   bool itemExchangeNoti = 3;
   bool dailyExchangeNoti = 4;
   bool coinGashaNoti = 5;
@@ -4348,7 +4372,7 @@ message ShopTopResponse {
     string id = 1;
     int64 endTime = 2;
     int64 nextResetTime = 3;
-    repeated pmaster.ShopItem shopItems = 4;
+    repeated ShopItem shopItems = 4;
   }
 }
 message StartupConfirmRequest {
@@ -4520,13 +4544,13 @@ message SupportCardExchangeResponse {
 message SupportCardListDeckRankingResponse {
   repeated SupportCardListDeckRankingResponse.Ranking rankings = 1;
   papicommon.Response commonResponse = 9999;
-  message SupportCardRank {
-    string supportCardId = 1;
-    int32 rank = 2;
-  }
   message Ranking {
     string produceGroupId = 1;
     repeated SupportCardListDeckRankingResponse.SupportCardRank supportCardRanks = 2;
+  }
+  message SupportCardRank {
+    string supportCardId = 1;
+    int32 rank = 2;
   }
 }
 message SupportCardProbability {
@@ -4703,12 +4727,6 @@ message TourStageRankingResponse {
   repeated TourStageRankingResponse.StageRanking stageRankings = 1;
   repeated TourStageRankingResponse.SelfStageRank selfStageRanks = 2;
   papicommon.Response commonResponse = 9999;
-  message UserRank {
-    int32 rank = 1;
-    int32 score = 2;
-    pcommon.SimpleProfile profile = 3;
-    TourDeck deck = 4;
-  }
   message SelfStageRank {
     int32 number = 1;
     TourStageRankingResponse.UserRank userRank = 2;
@@ -4716,6 +4734,12 @@ message TourStageRankingResponse {
   message StageRanking {
     int32 number = 1;
     repeated TourStageRankingResponse.UserRank userRanks = 2;
+  }
+  message UserRank {
+    int32 rank = 1;
+    int32 score = 2;
+    pcommon.SimpleProfile profile = 3;
+    TourDeck deck = 4;
   }
 }
 message TourStartRequest {
@@ -4937,18 +4961,18 @@ message TowerListLayersResponse {
   repeated TowerListLayersResponse.TowerLayer layers = 1;
   repeated TowerRankingSeason towerRankingSeasons = 2;
   papicommon.Response commonResponse = 9999;
-  message TowerLayerRank {
-    int32 rank = 1;
-    int32 examBattleRank = 2;
-    repeated pcommon.ExamTriggerCount examTriggerCounts = 3;
-    pcommon.Reward reward = 4;
-  }
   message TowerLayer {
     int32 number = 1;
     string unlockConditionSetId = 2;
     int32 clearRank = 3;
     repeated TowerListLayersResponse.TowerLayerRank ranks = 4;
     repeated pcommon.Reward rewards = 5;
+  }
+  message TowerLayerRank {
+    int32 rank = 1;
+    int32 examBattleRank = 2;
+    repeated pcommon.ExamTriggerCount examTriggerCounts = 3;
+    pcommon.Reward reward = 4;
   }
 }
 message TowerRank {
@@ -5026,6 +5050,17 @@ message TowerUpdateMemoryDeckRequest {
 message TowerUpdateMemoryDeckResponse {
   papicommon.Response commonResponse = 9999;
 }
+message TrailListNotificationResponse {
+  repeated TrailListNotificationResponse.CharacterNoti characterNotis = 1;
+  papicommon.Response commonResponse = 9999;
+  message CharacterNoti {
+    string characterId = 1;
+    string trailId = 2;
+    bool missionNoti = 3;
+    repeated pcommon.Reward featureRewards = 4;
+    bool isFeatureRewardsReceived = 5;
+  }
+}
 message TrailTopRequest {
   string trailId = 1;
 }
@@ -5044,6 +5079,9 @@ message TrailTopResponse {
   repeated pcommon.RewardResult squareRewards = 33;
   bool isFirstView = 34;
   int32 overflowSquareCount = 35;
+  bool isNewSquareView = 36;
+  int32 lastReceivedFeatureRewardSquareNumber = 37;
+  int32 beforeLastReceivedFeatureRewardSquareNumber = 38;
   int64 startTime = 100;
   int64 endTime = 101;
   int64 closeTime = 102;
